@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stitch Dashboard</title>
+    
+    <style>
+        /* CSS Variables for easy theme changes */
+        :root {
+            --sidebar-width: 250px;
+            --header-height: 60px;
+            --primary-color: #007bff; /* Blue */
+            --secondary-color: #2c3e50; /* Dark Sidebar */
+            --accent-color: #2ecc71; /* Green for positive metrics */
+            --warning-color: #e67e22; /* Orange for warnings */
+            --text-color: #333;
+            --bg-light: #f4f7f9; /* Light background for the main area */
+            --bg-card: white;
+            --border-color: #ecf0f1;
+        }
+
+        /* Base styles */
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-light);
+            color: var(--text-color);
+            line-height: 1.6;
+        }
+
+        .app-container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* --- Sidebar Styles --- */
+        .sidebar {
+            width: var(--sidebar-width);
+            background-color: var(--secondary-color); 
+            color: white;
+            padding: 20px 0;
+            box-shadow: 4px 0 10px rgba(0, 0, 0, 0.1);
+            position: fixed; /* Keep sidebar visible */
+            height: 100%;
+            overflow-y: auto;
+        }
+
+        .logo {
+            text-align: center;
+            padding: 0 20px 30px;
+            font-size: 1.8em;
+            font-weight: 700;
+            color: white;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .nav-menu a {
+            display: flex;
+            align-items: center;
+            padding: 15px 20px;
+            text-decoration: none;
+            color: #bdc3c7;
+            font-size: 1em;
+            transition: background-color 0.3s, color 0.3s;
+        }
+        
+        /* Placeholder for icons */
+        .nav-menu a::before {
+            content: '•'; /* Use a simple bullet or replace with icon font/SVG */
+            margin-right: 10px;
+            font-size: 1.2em;
+        }
+
+        .nav-menu a:hover,
+        .nav-menu a.active {
+            background-color: #34495e;
+            color: white;
+            border-left: 5px solid var(--primary-color);
+            padding-left: 15px; /* Adjust padding to make room for border */
+        }
+        
+        /* Ensure active state keeps the border */
+        .nav-menu a.active::before {
+            color: var(--primary-color);
+        }
+
+        /* --- Main Content Styles --- */
+        .main-content {
+            flex-grow: 1;
+            margin-left: var(--sidebar-width); /* Space for the fixed sidebar */
+            padding: 20px;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            height: var(--header-height);
+            background-color: var(--bg-card);
+            padding: 0 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+            border-radius: 8px;
+        }
+
+        .header h1 {
+            margin: 0;
+            font-size: 1.8em;
+            color: var(--primary-color);
+        }
+
+        .user-profile {
+            display: flex;
+            align-items: center;
+        }
+
+        .user-profile span {
+            margin-right: 15px;
+            font-weight: 500;
+        }
+        
+        .user-profile button {
+            background-color: #e74c3c;
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        .user-profile button:hover {
+            background-color: #c0392b;
+        }
+
+        /* --- Dashboard Grid/Cards --- */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+        }
+
+        .card {
+            background-color: var(--bg-card);
+            border-radius: 8px;
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.08);
+            padding: 25px;
+            transition: transform 0.3s;
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+        }
+
+        .card h2 {
+            margin-top: 0;
+            font-size: 1.1em;
+            color: #7f8c8d;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 10px;
+            margin-bottom: 15px;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .metric-value {
+            font-size: 3.5em;
+            font-weight: 700;
+            color: var(--primary-color);
+            line-height: 1;
+            margin-bottom: 5px;
+        }
+        
+        .card p {
+            font-size: 0.9em;
+            color: #7f8c8d;
+            margin: 0;
+        }
+        
+        /* Specific color overrides */
+        .metric-pending {
+            color: var(--warning-color) !important;
+        }
+        
+        .metric-revenue {
+            color: var(--accent-color) !important;
+        }
+        
+        /* Full-width card for map */
+        .card.wide {
+            grid-column: span 1 / -1; /* Makes it span all columns */
+        }
+        
+        /* Map Placeholder Style */
+        .map-placeholder {
+            height: 300px;
+            background-color: #ecf0f1; 
+            border-radius: 4px; 
+            display: flex; 
+            align-items: center; 
+            justify-content: center; 
+            color: #95a5a6;
+            font-style: italic;
+            font-size: 1.1em;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <div class="sidebar">
+            <div class="logo">Stitch App</div>
+            <nav class="nav-menu">
+                <a href="#" class="active">Dashboard</a>
+                <a href="#">Client Management</a>
+                <a href="#">Add New Client</a>
+                <a href="#">Route Optimization</a>
+                <a href="#">Services Management</a>
+                <a href="#">User Management</a>
+                <a href="#">Settings</a>
+            </nav>
+        </div>
+
+        <div class="main-content">
+            <header class="header">
+                <h1>Dashboard Overview</h1>
+                <div class="user-profile">
+                    <span>Welcome, Admin User</span>
+                    <button>Logout</button>
+                </div>
+            </header>
+
+            <section class="dashboard-grid">
+                
+                <div class="card">
+                    <h2>Total Clients</h2>
+                    <div class="metric-value">450</div>
+                    <p>+12 new clients this month</p>
+                </div>
+
+                <div class="card">
+                    <h2>Active Routes</h2>
+                    <div class="metric-value">24</div>
+                    <p>8 routes currently in progress</p>
+                </div>
+
+                <div class="card">
+                    <h2>Pending Tasks</h2>
+                    <div class="metric-value metric-pending">15</div>
+                    <p>Requires immediate attention</p>
+                </div>
+
+                <div class="card">
+                    <h2>Monthly Revenue</h2>
+                    <div class="metric-value metric-revenue">$85,200</div>
+                    <p>15% increase from last month</p>
+                </div>
+
+                <div class="card wide">
+                    <h2>Live Route Tracking</h2>
+                    <div class="map-placeholder">
+                        [Interactive Map Widget Placeholder]
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <h2>Recent Activity</h2>
+                    <p>• Client "ABC Corp" updated.</p>
+                    <p>• New route optimized.</p>
+                    <p>• User "John D." logged in.</p>
+                </div>
+                
+                <div class="card">
+                    <h2>Service Stats</h2>
+                    <p>Top Service: Installation (45%)</p>
+                    <p>Next Service: Maintenance (30%)</p>
+                    <p>New Service: Consulting (25%)</p>
+                </div>
+
+            </section>
+        </div>
+    </div>
+</body>
+</html>
